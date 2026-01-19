@@ -4,9 +4,11 @@ import { toast } from 'react-toastify'
 import { useAppDispatch, useAppSelector } from '../app/hooks'
 import { fetchUsers, setUserEnabled, setUserRoles } from '../features/adminUsers/adminUsersSlice'
 import Button from '../components/ui/Button'
+import Input from '../components/ui/Input'
 import MultiSelect from '../components/ui/MultiSelect'
 import Select from '../components/ui/Select'
 import Switch from '../components/ui/Switch'
+import { FilterIcon, SearchIcon, WhatsappIcon } from '../components/icons/Icons.component'
 
 export default function AdminUsersPage() {
   const dispatch = useAppDispatch()
@@ -16,6 +18,9 @@ export default function AdminUsersPage() {
 
   const [pageSize, setPageSize] = useState(size)
   const [savingRolesById, setSavingRolesById] = useState<Record<string, boolean>>({})
+
+  const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState<'all' | 'enabled' | 'disabled' | 'admin' | 'user'>('all')
 
   const myRoles = useAppSelector((s) => s.auth.user?.roles ?? [])
 
@@ -27,6 +32,29 @@ export default function AdminUsersPage() {
     }
     return Array.from(set)
   }, [myRoles, rolesByUserId, users])
+
+  const filteredUsers = useMemo(() => {
+    const q = search.trim().toLowerCase()
+
+    return users.filter((u) => {
+      const roles = rolesByUserId[u.id] ?? u.roles ?? []
+      const isAdmin = roles.includes('ADMIN')
+
+      const matchesSearch =
+        q.length === 0 ||
+        (u.email ?? '').toLowerCase().includes(q) ||
+        (u.fullName ?? '').toLowerCase().includes(q)
+
+      const matchesFilter =
+        filter === 'all' ||
+        (filter === 'enabled' && u.enabled) ||
+        (filter === 'disabled' && !u.enabled) ||
+        (filter === 'admin' && isAdmin) ||
+        (filter === 'user' && !isAdmin)
+
+      return matchesSearch && matchesFilter
+    })
+  }, [filter, rolesByUserId, search, users])
 
   useEffect(() => {
     dispatch(fetchUsers({ page: 0, size: pageSize }))
@@ -55,19 +83,55 @@ export default function AdminUsersPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-end justify-between gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold">Administración de usuarios</h1>
+          <h1 className="text-2xl font-semibold">Usuarios</h1>
           <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-            Lista paginada con edición rápida de estado y roles
+            Gestiona estado y roles de los usuarios
           </p>
         </div>
 
-        <div className="w-44">
-          <div className="mb-1 text-xs text-[var(--color-text-muted)]">Tamaño página</div>
+        <Button type="button" className="h-10 rounded-xl px-5">
+          Crear usuario
+        </Button>
+      </div>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="relative w-full flex-1">
+          <div className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-[var(--color-text-muted)]">
+            <SearchIcon className="h-5 w-5" />
+          </div>
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Buscar usuarios..."
+            className="h-12 rounded-xl pl-12"
+          />
+        </div>
+
+        <div className="relative w-full sm:w-72">
+          <div className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-[var(--color-text-muted)]">
+            <FilterIcon className="h-5 w-5" />
+          </div>
+
+          <Select
+            value={filter}
+            onChange={(e) => setFilter(e.target.value as typeof filter)}
+            className="h-12 rounded-xl pl-12 pr-12"
+          >
+            <option value="all">Todos los usuarios</option>
+            <option value="enabled">Activos</option>
+            <option value="disabled">Inactivos</option>
+            <option value="admin">Administradores</option>
+            <option value="user">No administradores</option>
+          </Select>
+        </div>
+
+        <div className="hidden w-[70px] sm:block">
           <Select
             value={String(pageSize)}
             onChange={(e) => setPageSize(Number(e.target.value))}
+            className="h-10 rounded-xl max-w-[70px]"
           >
             {[5, 10, 20, 50].map((s) => (
               <option key={s} value={s}>
@@ -78,28 +142,35 @@ export default function AdminUsersPage() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl bg-[var(--color-surface)]">
+      <div className="overflow-hidden rounded-2xl border border-[rgba(17,24,39,0.08)] bg-[var(--color-surface)] shadow-sm">
         <div className="overflow-auto">
           <table className="w-full min-w-[900px] text-left text-sm">
-            <thead className="bg-[rgba(255,255,255,0.04)] text-xs uppercase text-[var(--color-text-muted)]">
+            <thead className="bg-[rgba(17,24,39,0.03)] text-xs uppercase text-[var(--color-text-muted)]">
               <tr>
-                <th className="px-4 py-3">Email</th>
-                <th className="px-4 py-3">Nombre</th>
-                <th className="px-4 py-3">Activo</th>
-                <th className="px-4 py-3">Roles</th>
+                <th className="px-4 py-3 2">Usuario</th>
+                <th className="px-4 py-3 text-center">Telefono</th>
+                <th className="px-4 py-3 text-center">Roles</th>
+                <th className="px-4 py-3 text-center">Estado</th>
+                <th className="px-4 py-3 text-right w-25">Acciones</th>
               </tr>
             </thead>
             <tbody>
-              {users.map((u) => (
-                <tr key={u.id} className="border-t border-[rgba(255,255,255,0.06)]">
-                  <td className="px-4 py-3">{u.email}</td>
-                  <td className="px-4 py-3">{u.fullName}</td>
+              {filteredUsers.map((u) => (
+                <tr key={u.id} className="border-t border-[rgba(17,24,39,0.06)]">
                   <td className="px-4 py-3">
-                    <Switch
-                      checked={u.enabled}
-                      onChange={(next) => onToggleEnabled(u.id, next)}
-                      disabled={loading}
-                    />
+                    <div className="min-w-0">
+                      <div className="truncate font-semibold text-[var(--color-text)]">
+                        {u.fullName || 'Sin nombre'}
+                      </div>
+                      <div className="truncate text-xs text-[var(--color-text-muted)]">{u.email}</div>
+                    </div>
+                  </td>
+                    <td className="px-4 py-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center justify-center gap-2 truncate text-[var(--color-text)]">
+                        {u.phoneNumber && <a href={`https://wa.me/${u.phoneCountryCode}${u.phoneNumber}`} target="_blank" rel="noopener noreferrer"><WhatsappIcon className='text-green-500' /></a>} {u.phoneCountryCode ? `+${u.phoneCountryCode}` : ''} {u.phoneNumber || 'Sin teléfono'}
+                      </div>
+                    </div>
                   </td>
                   <td className="px-4 py-3">
                     <div className="space-y-2">
@@ -117,10 +188,29 @@ export default function AdminUsersPage() {
                       )}
                     </div>
                   </td>
+                  <td className="px-4 pt-5 flex items-end justify-center">
+                    <span
+                      className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${u.enabled
+                        ? 'bg-[rgba(22,162,73,0.12)] text-[rgb(22,162,73)]'
+                        : 'bg-[rgba(239,68,68,0.12)] text-[rgb(239,68,68)]'
+                        }`}
+                    >
+                      {u.enabled ? 'Activo' : 'Inactivo'}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex justify-end mr-2">
+                      <Switch
+                        checked={u.enabled}
+                        onChange={(next) => onToggleEnabled(u.id, next)}
+                        disabled={loading}
+                      />
+                    </div>
+                  </td>
                 </tr>
               ))}
 
-              {!loading && users.length === 0 && (
+              {!loading && filteredUsers.length === 0 && (
                 <tr>
                   <td className="px-4 py-6 text-sm text-[var(--color-text-muted)]" colSpan={4}>
                     No hay usuarios
@@ -131,7 +221,7 @@ export default function AdminUsersPage() {
           </table>
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-[rgba(255,255,255,0.06)] p-4">
+        <div className="flex items-center justify-between gap-3 border-t border-[rgba(17,24,39,0.06)] p-4">
           <div className="text-sm text-[var(--color-text-muted)]">
             Página {page + 1} de {Math.max(totalPages, 1)}
           </div>
