@@ -25,7 +25,7 @@ export default function AdminUsersPage() {
   const myRoles = useAppSelector((s) => s.auth.user?.roles ?? [])
 
   const roleOptions = useMemo(() => {
-    const set = new Set<string>(['USER', 'ADMIN', ...myRoles])
+    const set = new Set<string>(['VENDEDOR', 'EMPRESA', 'ADMIN', ...myRoles])
     for (const u of users) {
       const roles = rolesByUserId[u.id]
       if (roles) roles.forEach((r) => set.add(r))
