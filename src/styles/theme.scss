@@ -1,5 +1,6 @@
 :root {
   --color-bg: #0b1220;
+  --color-bg-main: #0b1220;
   --color-surface: #0f1a2e;
   --color-surface-2: #162646;
   --color-text: #e7eefc;
@@ -24,7 +25,8 @@
 }
 
 html[data-theme='light'] {
-  --color-bg: #f7f7f8;
+  --color-bg-main: rgb(252,252,252);
+  --color-bg: white;
   --color-surface: #ffffff;
   --color-surface-2: #f2f2f3;
   --color-text: #111827;

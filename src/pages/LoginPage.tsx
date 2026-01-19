@@ -1,4 +1,4 @@
-import { useState, type SVGProps } from 'react'
+import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { toast } from 'react-toastify'
 
@@ -7,6 +7,7 @@ import { loginUser } from '../features/auth/authSlice'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import AuthLayout from '../components/auth/Auth.layout'
+import { EyeIcon, EyeOffIcon, LockIcon, MailIcon } from '../components/icons/Icons.component'
 
 export default function LoginPage() {
   const dispatch = useAppDispatch()
@@ -68,7 +69,7 @@ export default function LoginPage() {
               <label className="mb-2 block text-sm font-medium">Correo electrónico</label>
               <div className="relative">
                 <div className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[var(--color-text-muted)]">
-                  <MailIcon className="h-4 w-4" />
+                  <MailIcon className="h-5 w-5" />
                 </div>
                 <Input
                   className="pl-10"
@@ -86,7 +87,7 @@ export default function LoginPage() {
               <label className="mb-2 block text-sm font-medium">Contraseña</label>
               <div className="relative">
                 <div className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[var(--color-text-muted)]">
-                  <LockIcon className="h-4 w-4" />
+                  <LockIcon className="h-4 w-4 text-muted-foreground" />
                 </div>
                 <Input
                   className="pl-10 pr-10"
@@ -103,7 +104,7 @@ export default function LoginPage() {
                   className="absolute inset-y-0 right-3 flex items-center text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
                   aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                 >
-                  <EyeIcon className="h-4 w-4" />
+                  {showPassword ? <EyeOffIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
                 </button>
               </div>
               <div className="mt-2 text-right">
@@ -119,7 +120,7 @@ export default function LoginPage() {
 
             <Button
               type="submit"
-              className="w-full rounded-lg py-3"
+              className="w-full rounded-xl py-3"
               disabled={loading}
             >
               Iniciar sesión
@@ -131,58 +132,4 @@ export default function LoginPage() {
   )
 }
 
-function MailIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" {...props}>
-      <path
-        d="M4 6h16v12H4V6Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <path
-        d="m4 7 8 6 8-6"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
 
-function LockIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" {...props}>
-      <path
-        d="M7 11V8a5 5 0 0 1 10 0v3"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-      <path
-        d="M6.5 11h11v10h-11V11Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-function EyeIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" {...props}>
-      <path
-        d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
-    </svg>
-  )
-}

@@ -1,4 +1,4 @@
-import { useState, type SVGProps } from 'react'
+import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { toast } from 'react-toastify'
 
@@ -7,6 +7,7 @@ import { registerUser } from '../features/auth/authSlice'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import AuthLayout from '../components/auth/Auth.layout'
+import { EyeIcon, EyeOffIcon, LockIcon, MailIcon, PhoneIcon, UserIcon } from '../components/icons/Icons.component'
 
 export default function RegisterPage() {
   const dispatch = useAppDispatch()
@@ -123,7 +124,7 @@ export default function RegisterPage() {
               <label className="mb-1 block text-sm font-medium">Teléfono</label>
               <div className="relative">
                 <div className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[var(--color-text-muted)]">
-                  <PhoneIcon className="h-4 w-4" />
+                  <PhoneIcon className="w-4 h-4 text-muted-foreground" />
                 </div>
                 <Input
                   className="pl-8"
@@ -176,7 +177,7 @@ export default function RegisterPage() {
                   className="absolute inset-y-0 right-3 flex items-center text-[var(--color-text-muted)] hover:text-[var(--color-text)] cursor-pointer"
                   aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                 >
-                  <EyeIcon className={"h-4 w-4" + (showPassword ? ' text-red-500' : '')} />
+                  {showPassword ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
                 </button>
               </div>
             </div>
@@ -219,95 +220,5 @@ export default function RegisterPage() {
         </div>
       </div>
     </AuthLayout>
-  )
-}
-
-
-function UserIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" {...props}>
-      <path
-        d="M16 10a4 4 0 1 0-8 0 4 4 0 0 0 8 0Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
-      <path
-        d="M4 21a8 8 0 0 1 16 0"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-    </svg>
-  )
-}
-
-
-
-function PhoneIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" {...props}>
-      <path
-        d="M8.5 3.5 6.2 4.2c-.8.2-1.4.9-1.5 1.7-.4 3.1.7 6.8 3.3 9.4 2.6 2.6 6.3 3.7 9.4 3.3.8-.1 1.5-.7 1.7-1.5l.7-2.3a1.8 1.8 0 0 0-1.1-2.2l-2.1-.8a1.8 1.8 0 0 0-2.1.6l-.6.9c-1.3-.6-2.7-1.6-3.8-2.7-1.1-1.1-2.1-2.5-2.7-3.8l.9-.6c.7-.5.9-1.4.6-2.1l-.8-2.1A1.8 1.8 0 0 0 8.5 3.5Z"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-function MailIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" {...props}>
-      <path
-        d="M4 6h16v12H4V6Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <path
-        d="m4 7 8 6 8-6"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-function LockIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" {...props}>
-      <path
-        d="M7 11V8a5 5 0 0 1 10 0v3"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-      <path
-        d="M6.5 11h11v10h-11V11Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-function EyeIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" {...props}>
-      <path
-        d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
-    </svg>
   )
 }

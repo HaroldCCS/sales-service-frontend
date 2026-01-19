@@ -10,8 +10,8 @@ import {
   BellIcon,
   ChevronDownIcon,
   DashboardIcon,
-  UsersIcon,
 } from '../components/ui/Icons'
+import { UserIcon } from '../components/icons/Icons.component'
 
 export default function PrivateLayout() {
   const dispatch = useAppDispatch()
@@ -27,6 +27,10 @@ export default function PrivateLayout() {
 
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const userMenuRef = useRef<HTMLDivElement | null>(null)
+
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  const prevPathnameRef = useRef(location.pathname)
 
   const canSeeAdmin = activeRole === 'ADMIN'
 
@@ -59,6 +63,35 @@ export default function PrivateLayout() {
     }
   }, [userMenuOpen])
 
+  useEffect(() => {
+    if (prevPathnameRef.current === location.pathname) return
+    prevPathnameRef.current = location.pathname
+
+    const t = window.setTimeout(() => {
+      setSidebarOpen(false)
+      setUserMenuOpen(false)
+    }, 0)
+
+    return () => window.clearTimeout(t)
+  }, [location.pathname])
+
+  useEffect(() => {
+    if (!sidebarOpen) return
+
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setSidebarOpen(false)
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [sidebarOpen])
+
   if (!accessToken) {
     return <Navigate to="/login" replace />
   }
@@ -75,21 +108,43 @@ export default function PrivateLayout() {
     adminOnly?: boolean
   }> = [
       { to: '/app/dashboard', label: 'Dashboard', icon: <DashboardIcon className="h-4 w-4" /> },
-      { to: '/app/admin/users', label: 'Usuarios', icon: <UsersIcon className="h-4 w-4" />, adminOnly: true },
+      { to: '/app/admin/users', label: 'Usuarios', icon: <UserIcon className="h-4 w-4" />, adminOnly: true },
     ]
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg)]">
+    <div className="min-h-screen bg-[var(--color-bg-main)]">
       <div className="flex min-h-screen">
-        <aside className="w-72 shrink-0 border-r border-[rgba(17,24,39,0.08)] bg-[var(--color-surface)]">
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-black/40 md:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+
+        <aside
+          className={`fixed inset-y-0 left-0 z-50 w-72 shrink-0 border-r border-[rgba(17,24,39,0.08)] bg-[var(--color-surface)] transition-transform md:static md:translate-x-0 ${
+            sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          } md:transform-none`}
+        >
           <div className="flex h-full flex-col p-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-primary)] text-sm font-semibold text-white">
-                H
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-primary)] text-sm font-semibold text-white">
+                  H
+                </div>
+                <div className="min-w-0">
+                  <div className="truncate font-semibold">Harold Software</div>
+                </div>
               </div>
-              <div className="min-w-0">
-                <div className="truncate font-semibold">Harold Software</div>
-              </div>
+
+              <button
+                type="button"
+                className="md:hidden flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(17,24,39,0.10)] text-[var(--color-text-muted)] hover:bg-[rgba(17,24,39,0.04)]"
+                onClick={() => setSidebarOpen(false)}
+                aria-label="Cerrar menú"
+              >
+                <CloseIcon className="h-4 w-4" />
+              </button>
             </div>
 
             <div className="mt-4">
@@ -105,6 +160,7 @@ export default function PrivateLayout() {
                   <NavLink
                     key={item.to}
                     to={item.to}
+                    onClick={() => setSidebarOpen(false)}
                     className={({ isActive }) =>
                       `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${isActive
                         ? 'bg-[var(--sidebar-active-bg)] text-[var(--color-primary)]'
@@ -152,6 +208,10 @@ export default function PrivateLayout() {
                                       <NavLink
                     key={'/app/profile'}
                     to={'/app/profile'}
+                    onClick={() => {
+                      setUserMenuOpen(false)
+                      setSidebarOpen(false)
+                    }}
                     className={({ isActive }) =>
                       `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors mx-4 mt-3 ${isActive
                         ? 'bg-[var(--sidebar-active-bg)] text-[var(--color-primary)]'
@@ -159,7 +219,7 @@ export default function PrivateLayout() {
                       }`
                     }
                   >
-                    <span className="opacity-90"><UsersIcon className="h-4 w-4" /></span>
+                    <span className="opacity-90"><UserIcon className="h-4 w-4" /></span>
                     <span className="font-medium">Mi perfil</span>
                   </NavLink>
 
@@ -222,10 +282,21 @@ export default function PrivateLayout() {
           </div>
         </aside>
 
-        <main className="flex-1">
+        <main className="flex-1 min-w-0 md:ml-0">
           <div className="sticky top-0 z-10 border-b border-[rgba(17,24,39,0.08)] bg-[var(--color-surface)]">
-            <div className="flex items-center justify-between px-6 py-4">
-              <div className="text-sm font-semibold">{sectionTitle}</div>
+            <div className="flex items-center justify-between px-4 py-4 md:px-6">
+              <div className="flex min-w-0 items-center gap-3">
+                <button
+                  type="button"
+                  className="md:hidden flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(17,24,39,0.10)] text-[var(--color-text-muted)] hover:bg-[rgba(17,24,39,0.04)]"
+                  onClick={() => setSidebarOpen(true)}
+                  aria-label="Abrir menú"
+                >
+                  <MenuIcon className="h-4 w-4" />
+                </button>
+
+                <div className="truncate text-sm font-semibold">{sectionTitle}</div>
+              </div>
 
               <div className="flex items-center gap-3">
                 <button
@@ -241,7 +312,7 @@ export default function PrivateLayout() {
             </div>
           </div>
 
-          <div className="px-6 py-6">
+          <div className="px-4 py-5 md:px-6 md:py-6">
             <Outlet />
           </div>
         </main>
@@ -283,6 +354,32 @@ function LogoutIcon(props: SVGProps<SVGSVGElement>) {
         d="M19 12H10"
         stroke="currentColor"
         strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+function MenuIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" {...props}>
+      <path
+        d="M4 7h16M4 12h16M4 17h16"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+function CloseIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" {...props}>
+      <path
+        d="M6 6l12 12M18 6 6 18"
+        stroke="currentColor"
+        strokeWidth="1.8"
         strokeLinecap="round"
       />
     </svg>

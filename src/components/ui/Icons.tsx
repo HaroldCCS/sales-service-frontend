@@ -45,23 +45,6 @@ export function DashboardIcon(props: Props) {
   )
 }
 
-export function UsersIcon(props: Props) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" {...props}>
-      <path
-        d="M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
-      <path
-        d="M4 20a8 8 0 0 1 16 0"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-    </svg>
-  )
-}
 
 export function BoxIcon(props: Props) {
   return (
