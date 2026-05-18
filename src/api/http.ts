@@ -9,6 +9,16 @@ type AuthHandlers = {
   logout: () => void
 }
 
+ export class ApiError extends Error {
+   status: number
+
+   constructor(message: string, status: number) {
+     super(message)
+     this.name = 'ApiError'
+     this.status = status
+   }
+ }
+
 let authHandlers: AuthHandlers | null = null
 
 export function initAuthHandlers(handlers: AuthHandlers) {
@@ -102,7 +112,7 @@ export async function apiRequest<T>(
 
   if (!res.ok) {
     const message = await readErrorMessage(res)
-    throw new Error(message)
+    throw new ApiError(message, res.status)
   }
 
   const contentType = res.headers.get('content-type') ?? ''

@@ -91,9 +91,9 @@ export default function AdminUsersPage() {
           </p>
         </div>
 
-        <Button type="button" className="h-10 rounded-xl px-5">
+        {/* <Button type="button" className="h-10 rounded-xl px-5">
           Crear usuario
-        </Button>
+        </Button> */}
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -142,106 +142,102 @@ export default function AdminUsersPage() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[rgba(17,24,39,0.08)] bg-[var(--color-surface)] shadow-sm">
-        <div className="overflow-auto">
-          <table className="w-full min-w-[900px] text-left text-sm">
-            <thead className="bg-[rgba(17,24,39,0.03)] text-xs uppercase text-[var(--color-text-muted)]">
-              <tr>
-                <th className="px-4 py-3 2">Usuario</th>
-                <th className="px-4 py-3 text-center">Telefono</th>
-                <th className="px-4 py-3 text-center">Roles</th>
-                <th className="px-4 py-3 text-center">Estado</th>
-                <th className="px-4 py-3 text-right w-25">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredUsers.map((u) => (
-                <tr key={u.id} className="border-t border-[rgba(17,24,39,0.06)]">
-                  <td className="px-4 py-3">
-                    <div className="min-w-0">
-                      <div className="truncate font-semibold text-[var(--color-text)]">
-                        {u.fullName || 'Sin nombre'}
-                      </div>
-                      <div className="truncate text-xs text-[var(--color-text-muted)]">{u.email}</div>
-                    </div>
-                  </td>
-                    <td className="px-4 py-3">
-                    <div className="min-w-0">
-                      <div className="flex items-center justify-center gap-2 truncate text-[var(--color-text)]">
-                        {u.phoneNumber && <a href={`https://wa.me/${u.phoneCountryCode}${u.phoneNumber}`} target="_blank" rel="noopener noreferrer"><WhatsappIcon className='text-green-500' /></a>} {u.phoneCountryCode ? `+${u.phoneCountryCode}` : ''} {u.phoneNumber || 'Sin teléfono'}
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="space-y-2">
-                      <MultiSelect
-                        options={roleOptions
-                          .slice()
-                          .sort()
-                          .map((r) => ({ value: r, label: r }))}
-                        value={rolesByUserId[u.id] ?? u.roles ?? []}
-                        disabled={loading || !!savingRolesById[u.id]}
-                        onApply={(next) => onUpdateRoles(u.id, next)}
-                      />
-                      {savingRolesById[u.id] && (
-                        <div className="text-xs text-[var(--color-text-muted)]">Guardando...</div>
-                      )}
-                    </div>
-                  </td>
-                  <td className="px-4 pt-5 flex items-end justify-center">
-                    <span
-                      className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${u.enabled
-                        ? 'bg-[rgba(22,162,73,0.12)] text-[rgb(22,162,73)]'
-                        : 'bg-[rgba(239,68,68,0.12)] text-[rgb(239,68,68)]'
-                        }`}
-                    >
-                      {u.enabled ? 'Activo' : 'Inactivo'}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex justify-end mr-2">
-                      <Switch
-                        checked={u.enabled}
-                        onChange={(next) => onToggleEnabled(u.id, next)}
-                        disabled={loading}
-                      />
-                    </div>
-                  </td>
-                </tr>
-              ))}
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {filteredUsers.map((u) => (
+          <div
+            key={u.id}
+            className="rounded-2xl border border-[rgba(17,24,39,0.08)] bg-[var(--color-surface)] p-5 shadow-sm"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="truncate font-semibold text-[var(--color-text)]">
+                  {u.fullName || 'Sin nombre'}
+                </div>
+                <div className="truncate text-xs text-[var(--color-text-muted)]">{u.email}</div>
+              </div>
 
-              {!loading && filteredUsers.length === 0 && (
-                <tr>
-                  <td className="px-4 py-6 text-sm text-[var(--color-text-muted)]" colSpan={4}>
-                    No hay usuarios
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+              <span
+                className={`inline-flex shrink-0 items-center rounded-full px-3 py-1 text-xs font-medium ${u.enabled
+                  ? 'bg-[rgba(22,162,73,0.12)] text-[rgb(22,162,73)]'
+                  : 'bg-[rgba(239,68,68,0.12)] text-[rgb(239,68,68)]'
+                  }`}
+              >
+                {u.enabled ? 'Activo' : 'Inactivo'}
+              </span>
+            </div>
+
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <div className="min-w-0 text-sm text-[var(--color-text)]">
+                <div className="flex items-center gap-2 truncate">
+                  {u.phoneNumber && (
+                    <a
+                      href={`https://wa.me/${u.phoneCountryCode}${u.phoneNumber}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <WhatsappIcon className="text-green-500" />
+                    </a>
+                  )}
+                  <span className="truncate">
+                    {u.phoneCountryCode ? `+${u.phoneCountryCode}` : ''} {u.phoneNumber || 'Sin teléfono'}
+                  </span>
+                </div>
+              </div>
+
+              <Switch
+                checked={u.enabled}
+                onChange={(next) => onToggleEnabled(u.id, next)}
+                disabled={loading}
+              />
+            </div>
+
+            <div className="mt-4">
+              <div className="mb-2 text-xs font-medium text-[var(--color-text-muted)]">Roles</div>
+              <div className="space-y-2">
+                <MultiSelect
+                  options={roleOptions
+                    .slice()
+                    .sort()
+                    .map((r) => ({ value: r, label: r }))}
+                  value={rolesByUserId[u.id] ?? u.roles ?? []}
+                  disabled={loading || !!savingRolesById[u.id]}
+                  onApply={(next) => onUpdateRoles(u.id, next)}
+                />
+                {savingRolesById[u.id] && (
+                  <div className="text-xs text-[var(--color-text-muted)]">Guardando...</div>
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+
+        {!loading && filteredUsers.length === 0 && (
+          <div className="rounded-2xl border border-[rgba(17,24,39,0.08)] bg-[var(--color-surface)] p-6 shadow-sm">
+            <div className="text-sm text-[var(--color-text-muted)]">No hay usuarios</div>
+          </div>
+        )}
+      </div>
+
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[rgba(17,24,39,0.08)] bg-[var(--color-surface)] p-4 shadow-sm">
+        <div className="text-sm text-[var(--color-text-muted)]">
+          Página {page + 1} de {Math.max(totalPages, 1)}
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-[rgba(17,24,39,0.06)] p-4">
-          <div className="text-sm text-[var(--color-text-muted)]">
-            Página {page + 1} de {Math.max(totalPages, 1)}
-          </div>
-
-          <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              disabled={loading || page <= 0}
-              onClick={() => dispatch(fetchUsers({ page: page - 1, size: pageSize }))}
-            >
-              Anterior
-            </Button>
-            <Button
-              variant="secondary"
-              disabled={loading || totalPages === 0 || page >= totalPages - 1}
-              onClick={() => dispatch(fetchUsers({ page: page + 1, size: pageSize }))}
-            >
-              Siguiente
-            </Button>
-          </div>
+        <div className="flex gap-2">
+          <Button
+            variant="secondary"
+            disabled={loading || page <= 0}
+            onClick={() => dispatch(fetchUsers({ page: page - 1, size: pageSize }))}
+          >
+            Anterior
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={loading || totalPages === 0 || page >= totalPages - 1}
+            onClick={() => dispatch(fetchUsers({ page: page + 1, size: pageSize }))}
+          >
+            Siguiente
+          </Button>
         </div>
       </div>
     </div>

@@ -9,6 +9,8 @@ import { useTheme } from '../theme/useTheme'
 import {
   BellIcon,
   ChevronDownIcon,
+  BoxIcon,
+  CartIcon,
   DashboardIcon,
 } from '../components/ui/Icons'
 import { UserIcon } from '../components/icons/Icons.component'
@@ -33,6 +35,8 @@ export default function PrivateLayout() {
   const prevPathnameRef = useRef(location.pathname)
 
   const canSeeAdmin = activeRole === 'ADMIN'
+  const canSeeCompany = activeRole === 'EMPRESA'
+  const canSeeVendor = activeRole === 'VENDEDOR'
 
   useEffect(() => {
     if (accessToken && !user && !loading) {
@@ -106,10 +110,25 @@ export default function PrivateLayout() {
     label: string
     icon: ReactNode
     adminOnly?: boolean
+    companyOnly?: boolean
+    vendorOnly?: boolean
+    hideForAdmin?: boolean
   }> = [
-      { to: '/app/dashboard', label: 'Dashboard', icon: <DashboardIcon className="h-4 w-4" /> },
-      { to: '/app/admin/users', label: 'Usuarios', icon: <UserIcon className="h-4 w-4" />, adminOnly: true },
-    ]
+    { to: '/app/dashboard', label: 'Dashboard', icon: <DashboardIcon className="h-4 w-4" /> },
+
+    { to: '/app/company/my', label: 'Mi empresa', icon: <BoxIcon className="h-4 w-4" />, hideForAdmin: true },
+
+    { to: '/app/admin/companies', label: 'Empresas', icon: <BoxIcon className="h-4 w-4" />, adminOnly: true },
+    { to: '/app/admin/services', label: 'Servicios', icon: <BoxIcon className="h-4 w-4" />, adminOnly: true },
+    { to: '/app/admin/sales', label: 'Ventas', icon: <CartIcon className="h-4 w-4" />, adminOnly: true },
+    { to: '/app/admin/users', label: 'Usuarios', icon: <UserIcon className="h-4 w-4" />, adminOnly: true },
+
+    { to: '/app/company/services', label: 'Servicios', icon: <BoxIcon className="h-4 w-4" />, companyOnly: true },
+    { to: '/app/company/sales', label: 'Ventas', icon: <CartIcon className="h-4 w-4" />, companyOnly: true },
+
+    { to: '/app/vendor/services', label: 'Servicios', icon: <BoxIcon className="h-4 w-4" />, vendorOnly: true },
+    { to: '/app/vendor/sales', label: 'Ventas', icon: <CartIcon className="h-4 w-4" />, vendorOnly: true },
+  ]
 
   return (
     <div className="min-h-screen bg-[var(--color-bg-main)]">
@@ -156,6 +175,9 @@ export default function PrivateLayout() {
             <nav className="mt-4 flex flex-col gap-1">
               {menuItems
                 .filter((i) => (i.adminOnly ? canSeeAdmin : true))
+                .filter((i) => (i.companyOnly ? canSeeCompany : true))
+                .filter((i) => (i.vendorOnly ? canSeeVendor : true))
+                .filter((i) => (i.hideForAdmin ? !canSeeAdmin : true))
                 .map((item) => (
                   <NavLink
                     key={item.to}
@@ -324,6 +346,15 @@ export default function PrivateLayout() {
 function getSectionTitle(pathname: string) {
   if (pathname.startsWith('/app/dashboard')) return 'Dashboard'
   if (pathname.startsWith('/app/admin/users')) return 'Usuarios'
+  if (pathname.startsWith('/app/admin/companies')) return 'Empresas'
+  if (pathname.startsWith('/app/admin/services')) return 'Servicios'
+  if (pathname.startsWith('/app/admin/sales')) return 'Ventas'
+  if (pathname.startsWith('/app/company/my')) return 'Mi empresa'
+  if (pathname.startsWith('/app/onboarding/assign-company')) return 'Onboarding'
+  if (pathname.startsWith('/app/company/services')) return 'Servicios'
+  if (pathname.startsWith('/app/company/sales')) return 'Ventas'
+  if (pathname.startsWith('/app/vendor/services')) return 'Servicios'
+  if (pathname.startsWith('/app/vendor/sales')) return 'Ventas'
   if (pathname.startsWith('/app/services')) return 'Servicios'
   if (pathname.startsWith('/app/training')) return 'Capacitaciones'
   if (pathname.startsWith('/app/sales')) return 'Ventas'

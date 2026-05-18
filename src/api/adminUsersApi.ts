@@ -1,16 +1,6 @@
 import { apiRequest } from './http'
 import type { MessageResponse } from './authApi'
-
-export type SpringPage<T> = {
-  content: T[]
-  totalElements: number
-  totalPages: number
-  size: number
-  number: number
-  first: boolean
-  last: boolean
-  numberOfElements: number
-}
+import type { SpringPage } from './page'
 
 export type UserSummaryResponse = {
   id: string
